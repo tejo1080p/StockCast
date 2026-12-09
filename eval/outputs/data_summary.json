@@ -1,0 +1,18 @@
+{
+  "raw_rows": 1067371,
+  "after_drop_cancelled": 1047877,
+  "after_drop_nonpositive": 1041670,
+  "after_drop_non_products": 1036877,
+  "after_drop_missing_description": 1036877,
+  "bulk_lines_removed": 30,
+  "weeks": 104,
+  "date_range": [
+    "2009-12-07",
+    "2011-11-28"
+  ],
+  "products_before_filter": 4675,
+  "products_kept": 400,
+  "weekly_rows": 38511,
+  "share_of_revenue_kept_pct": 55.0,
+  "share_zero_weeks_pct": 8.3
+}

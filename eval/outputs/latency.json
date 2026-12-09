@@ -1,0 +1,10 @@
+{
+  "reorder_recalculation_400_products": {
+    "median_ms": 1.27,
+    "p95_ms": 1.42
+  },
+  "product_detail_db_query": {
+    "median_ms": 855.28,
+    "p95_ms": 1083.81
+  }
+}
