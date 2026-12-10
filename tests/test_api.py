@@ -63,3 +63,13 @@ def test_abc_and_metrics(client):
 def test_pages_render(client):
     for path in ("/", "/reorder", "/products", "/abc", "/model", "/docs"):
         assert client.get(path).status_code == 200, path
+
+
+def test_stock_update_is_rate_limited(client):
+    from app.core.ratelimit import limiter
+
+    limiter.reset()
+    code = client.get("/api/v1/products?q=").json()[0]["stock_code"]
+    codes = [client.put(f"/api/v1/products/{code}/stock", json={"stock_on_hand": 10}).status_code for _ in range(35)]
+    limiter.reset()
+    assert codes[:30] == [200] * 30 and 429 in codes[30:]

@@ -5,9 +5,10 @@ import csv
 import io
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
+from app.core.ratelimit import limiter
 from app.schemas.api import Planning, ReorderRow, StockUpdate
 from app.services import catalog, inventory
 
@@ -91,7 +92,8 @@ async def product(code: str, p: Planning = Depends(planning)) -> dict:
 
 
 @router.put("/products/{code}/stock", tags=["products"], summary="Set the current stock of a product")
-async def set_stock(code: str, body: StockUpdate) -> dict:
+@limiter.limit("30/minute")
+async def set_stock(request: Request, code: str, body: StockUpdate) -> dict:
     if not await asyncio.to_thread(catalog.set_stock, code, body.stock_on_hand):
         raise HTTPException(404, "Unknown product")
     return {"ok": True}

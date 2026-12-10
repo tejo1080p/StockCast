@@ -14,6 +14,7 @@ from app.services import inventory
 METRICS_PATH = Path(__file__).resolve().parents[2] / "eval" / "outputs" / "metrics.json"
 _lock = threading.Lock()
 _cache: dict = {}
+_total: dict = {}
 
 
 def load_metrics() -> dict:
@@ -128,6 +129,34 @@ def set_stock(code: str, stock: int) -> bool:
     if ok:
         data(refresh=True)
     return ok
+
+
+def total_demand() -> dict:
+    """Units per week summed over all products: history, the backtest window and the future forecast."""
+    with _lock:
+        if not _total:
+            with session_scope() as s:
+                hist = repo.total_history(s)
+                bt = repo.total_forecasts(s, "backtest")
+                fu = repo.total_forecasts(s, "future")
+            _total.update(
+                {
+                    "history": [(str(w), u) for w, u in hist],
+                    "backtest": [{"week": str(w), "p10": a, "p50": b, "p90": c} for w, a, b, c in bt],
+                    "future": [{"week": str(w), "p10": a, "p50": b, "p90": c} for w, a, b, c in fu],
+                }
+            )
+        return dict(_total)
+
+
+def week_ending() -> str | None:
+    """The last observed week's end date (the day before the first forecast week), for the dateline."""
+    weeks = data()["weeks"]
+    if not weeks:
+        return None
+    from datetime import date, timedelta
+
+    return (date.fromisoformat(weeks[0]) - timedelta(days=1)).isoformat()
 
 
 def search(q: str, limit: int = 20) -> list[dict]:

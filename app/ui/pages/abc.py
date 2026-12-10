@@ -13,7 +13,6 @@ def _bars(o: dict) -> dict:
     ch = theme.base_chart("", "Share of revenue (%)")
     ch["xAxis"]["data"] = [f"Class {k}\n{o['abc_counts'][k]} products" for k in keys]
     ch["yAxis"]["max"] = 100
-    ch["legend"]["show"] = False
     ch["series"] = [
         {
             "type": "bar",
@@ -21,7 +20,7 @@ def _bars(o: dict) -> dict:
             "data": [
                 {
                     "value": round(100 * o["abc_revenue"][k] / tot, 1),
-                    "itemStyle": {"color": c["accent"] if k == "A" else "#64748B"},
+                    "itemStyle": {"color": c["accent"] if k == "A" else c["text2"]},
                 }
                 for k in keys
             ],
@@ -39,18 +38,17 @@ def _pareto() -> dict:
     ch["xAxis"]["data"] = list(range(1, len(cum) + 1))
     ch["xAxis"]["axisLabel"] = {**ch["xAxis"]["axisLabel"], "interval": 49}
     ch["yAxis"]["max"] = 100
-    ch["legend"]["show"] = False
     ch["series"] = [
         {
             "type": "line",
             "data": cum,
             "showSymbol": False,
-            "lineStyle": {"width": 2.5, "color": c["accent"]},
+            "lineStyle": {"width": 2.5, "color": c["text"]},
             "markLine": {
                 "silent": True,
                 "symbol": "none",
-                "lineStyle": {"type": "dashed", "color": c["text2"]},
-                "label": {"color": c["text2"], "fontSize": 10},
+                "lineStyle": {"type": "dashed", "color": c["accent"]},
+                "label": {"color": c["accent"], "fontSize": 13, "fontFamily": theme.SERIF, "fontStyle": "italic"},
                 "data": [{"yAxis": 80, "label": {"formatter": "80%"}}, {"yAxis": 95, "label": {"formatter": "95%"}}],
             },
         }
@@ -64,19 +62,28 @@ def abc_page() -> None:
         "/abc", "ABC analysis", "Where the revenue comes from, and why forecast accuracy matters most for A products"
     ):
         o = catalog.overview(0.95, 2, 1)
-        with ui.row().classes("w-full gap-6 no-wrap max-md:flex-wrap"):
-            with ui.card().classes("card gap-2").style("flex:1 1 360px; min-width:0"):
+        a_share = 100 * o["abc_revenue"]["A"] / o["revenue_total_gbp"]
+        ui.label(
+            f"{o['abc_counts']['A']} products out of {sum(o['abc_counts'].values())} bring in {a_share:.0f}% of the revenue. "
+            "Those are the ones worth forecasting carefully."
+        ).classes("lede")
+        with ui.element("div").classes("cols2").style("margin-top:18px"):
+            with ui.element("div"):
                 theme.section_title("Revenue by class", "A = first 80% of revenue, B = next 15%, C = last 5%")
                 theme.themed_chart(lambda: _bars(o), height="340px")
-            with ui.card().classes("card gap-2").style("flex:1 1 360px; min-width:0"):
+                theme.source("Source: UCI Online Retail II, revenue over the whole history.")
+            with ui.element("div"):
                 theme.section_title("Concentration curve", "A small share of products carries most of the revenue")
                 theme.themed_chart(_pareto, height="340px")
-        with ui.card().classes("card w-full gap-1"):
-            theme.section_title("How to use it")
+                theme.source("Dashed rules mark 80% and 95% of cumulative revenue.")
+        with theme.section("How to use it"):
             ui.label(
                 "A products: keep a high service level and review often. B products: standard rules. "
                 "C products: order in bigger batches less often, or drop the slowest ones."
-            ).classes("t14")
-            ui.label(
-                f"Revenue is counted over the whole history in the {sum(o['abc_counts'].values())} products kept (the top products by revenue, 55% of all revenue in the dataset)."
-            ).classes("t12 text2")
+            ).classes("prose dropcap").style("margin-top:10px")
+        theme.notes(
+            [
+                f"Revenue is counted over the whole history in the {sum(o['abc_counts'].values())} products kept (the top products by revenue, 55% of all revenue in the dataset).",
+                "Classes follow the usual ABC rule: A is the smallest set of products that makes the first 80% of revenue.",
+            ]
+        )

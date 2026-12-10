@@ -1,4 +1,4 @@
-"""Reorder list: every product with its stock, reorder point and suggested order. Sortable, filterable, exportable."""
+"""Reorder list: every product with its stock, reorder point and suggested order. Sortable and exportable."""
 
 from urllib.parse import urlencode
 
@@ -26,19 +26,18 @@ def reorder_page() -> None:
                 f"/api/v1/reorder.csv?{urlencode({'service_level': sl, 'lead_time_weeks': lead, 'review_weeks': review})}"
             )
 
-        with ui.card().classes("card w-full gap-3"):
+        with ui.element("div").classes("desk"):
+            ui.label("Planning").classes("smallcaps")
             planning.controls(grid.refresh)
-            with ui.row().classes("w-full items-center justify-between"):
-                ui.toggle(
-                    FILTERS, value="reorder", on_change=lambda e: (state.update(status=e.value), grid.refresh())
-                ).props("no-caps unelevated toggle-color=primary")
-                ui.button("Export reorder list (CSV)", icon="download", on_click=export).props("outline no-caps")
-        with ui.card().classes("card w-full"):
-            grid()
-        with ui.card().classes("card w-full gap-1"):
-            theme.section_title(
-                "How the numbers are worked out",
-                "Lead time L and review period R in weeks; z comes from the service level",
+        with ui.row().classes("w-full items-end justify-between gap-3").style("margin-top:10px"):
+            theme.tabs(
+                FILTERS,
+                "reorder",
+                lambda v: (state.update(status=v), grid.refresh()),
+                label="Filter the reorder list",
             )
-            for f in FORMULAS.values():
-                ui.label(f).classes("t14 num")
+            theme.button("Export CSV", icon="download", on_click=export, kind="outline")
+        grid()
+        theme.notes(
+            ["Lead time L and review period R are in weeks; z comes from the service level.", *FORMULAS.values()]
+        )
