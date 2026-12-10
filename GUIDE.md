@@ -4,11 +4,14 @@
 A retailer wants to stock enough of every product so customers can buy it, but not so much that cash is locked in boxes. Two decisions matter: **how much will we sell** in the coming weeks (forecasting) and **when and how much to order** given that suppliers take time to deliver (inventory policy). Get the first wrong and you run out of best-sellers or pile up slow items. StockCast does both and shows the reasoning.
 
 ## 2. What the app does (screen by screen)
-- **Overview:** planning controls on top; stat cards (forecast error vs the baseline, products to reorder, order value, revenue in A products); the biggest reorder items.
-- **Reorder list:** the hero table: product, class, stock, reorder point, suggested order, days of cover, status pill, order value. Filter Reorder now / Watch / All. Export CSV.
+- **Overview:** a masthead with a dateline, planning controls, a lede written from the real numbers by a template (no language model), three figures (products to reorder, order value, forecast error), an annotated chart of total weekly demand with a "Forecast →" rule, and the biggest reorder items.
+- **Reorder list:** the hero table: product, class, stock, reorder point, suggested order, days of cover, status word, order value. Tabs for Reorder now / Watch / All. Export CSV. The formulas are footnotes.
 - **Products:** search a product; chart of the last 52 weeks of sales, a 12-week backtest and the next 10 weeks of forecast with a 10th to 90th percentile band; stock editor.
-- **ABC analysis:** how concentrated revenue is.
+- **ABC analysis:** a lede and two charts on how concentrated revenue is.
 - **Model:** the evidence: backtest by class, error by horizon week, loss function choice, limits.
+
+### Design choices
+An editorial finance style, like a weekly briefing in a financial newspaper: the text leads and the charts explain themselves. A serif masthead ("StockCast" in Source Serif 4) with a dateline built from the data ("week ending 4 Dec 2011"), a 2 px ink rule and section links replace the sidebar. There are no cards or shadows: columns, hairline rules and whitespace do the grouping. Claret (`#8B1E3F`, `#D45A7A` in the night edition) is used only for the forecast and for things that need action; navy is kept for a second series. Charts have no legend box: lines are labelled at their ends, a vertical rule marks "Forecast →", one note marks the highest recent week, and every chart has a source line. Each page ends with numbered notes on method and limits, which is where the honest caveats live. Numbers use tabular lining figures. Motion is limited to a 180 ms fade-in and a 500 ms line draw, and is off with `prefers-reduced-motion`. The light version is the "day edition" and the dark one the "night edition".
 
 ## 3. Architecture
 One Python process: FastAPI (`/api/v1`) with NiceGUI pages. Training is offline: `prepare_data` → `train` → `load_db` puts products, history and forecasts in Neon Postgres, so the live app is light (no ML libraries at runtime, 182 MB memory). Services read 400 products and the future forecast matrix into memory and recompute reorder numbers with vectorised pandas (about 1 ms) whenever the controls change.

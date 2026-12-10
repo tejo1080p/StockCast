@@ -24,7 +24,7 @@ def controls(on_change: Callable[[], None]) -> None:
         app.storage.user[key] = value
         on_change()
 
-    with ui.row().classes("w-full items-end gap-6 flex-wrap"):
+    with ui.row().classes("items-end gap-6 flex-wrap"):
         ui.select(
             SERVICE_LEVELS,
             value=sl if sl in SERVICE_LEVELS else 0.95,
@@ -34,7 +34,7 @@ def controls(on_change: Callable[[], None]) -> None:
             "Target chance of not running out of stock during the lead time"
         )
         with ui.column().classes("gap-0 w-56"):
-            lbl = ui.label(f"Lead time: {lead} weeks").classes("t12 text2")
+            lbl = ui.label(f"Lead time: {lead} weeks").classes("t13 text2")
             ui.slider(
                 min=1,
                 max=8,

@@ -1,7 +1,7 @@
-"""StockCast product config for the shared design system. Numbers come from eval/outputs/metrics.json."""
+"""StockCast product config. Numbers come from eval/outputs/metrics.json."""
 
 from app.core.config import get_settings
-from app.services.catalog import load_metrics
+from app.services.catalog import load_metrics, week_ending
 from app.ui.theme import NavItem, ProductConfig
 
 MERMAID = """flowchart LR
@@ -32,17 +32,14 @@ def product_config() -> ProductConfig:
     return ProductConfig(
         name="StockCast",
         tagline="What will sell, when to reorder, and how much.",
-        icon="inventory_2",
-        accent="#6366F1",
-        accent_strong="#4F46E5",
-        default_dark=True,
         nav=[
-            NavItem("/", "Overview", "dashboard"),
-            NavItem("/reorder", "Reorder list", "playlist_add_check"),
-            NavItem("/products", "Products", "search"),
-            NavItem("/abc", "ABC analysis", "stacked_bar_chart"),
-            NavItem("/model", "Model", "query_stats"),
+            NavItem("/", "Overview"),
+            NavItem("/reorder", "Reorder"),
+            NavItem("/products", "Products"),
+            NavItem("/abc", "ABC"),
+            NavItem("/model", "Model"),
         ],
+        week_ending=week_ending,
         github_url=s.github_url,
         guide_url=s.guide_url,
         about_problem=(

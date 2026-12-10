@@ -5,7 +5,7 @@ from nicegui import ui
 from app.services import catalog
 from app.ui import planning, theme
 
-KIND = {"reorder": "danger", "watch": "warning", "ok": "success"}
+KIND = {"reorder": "reorder", "watch": "watch", "ok": "ok"}
 LABEL = {"reorder": "Reorder now", "watch": "Watch", "ok": "OK"}
 
 
@@ -30,7 +30,7 @@ def rows(status: str | None = None, limit: int | None = None) -> list[dict]:
                 "rop": round(float(r.reorder_point)),
                 "qty": int(r.order_qty),
                 "cover": cover,
-                "status": theme.pill_html(LABEL[r.status], KIND[r.status]),
+                "status": theme.status_html(LABEL[r.status], KIND[r.status]),
                 "value": round(float(r.order_value_gbp)),
             }
         )
@@ -38,8 +38,8 @@ def rows(status: str | None = None, limit: int | None = None) -> list[dict]:
 
 
 COLUMNS = [
-    {"headerName": "Product", "field": "product", "minWidth": 230, "flex": 3},
-    {"headerName": "Class", "field": "abc", "maxWidth": 80},
+    {"headerName": "Product", "field": "product", "minWidth": 200, "flex": 3},
+    {"headerName": "Class", "field": "abc", "maxWidth": 90},
     {
         "headerName": "Stock",
         "field": "stock",
@@ -48,34 +48,34 @@ COLUMNS = [
         "minWidth": 90,
     },
     {
-        "headerName": "Reorder point",
+        "headerName": "Reorder at",
         "field": "rop",
         "numeric": True,
         "valueFormatter": "value == null ? 'n/a' : value.toLocaleString('en-GB')",
-        "minWidth": 130,
+        "minWidth": 112,
     },
     {
-        "headerName": "Suggested order",
+        "headerName": "Order qty",
         "field": "qty",
         "numeric": True,
         "valueFormatter": "value == null ? 'n/a' : value.toLocaleString('en-GB')",
-        "minWidth": 150,
+        "minWidth": 112,
     },
     {
-        "headerName": "Days of cover",
+        "headerName": "Cover (days)",
         "field": "cover",
         "numeric": True,
         "valueFormatter": "value == null ? 'n/a' : value.toLocaleString('en-GB')",
-        "minWidth": 130,
+        "minWidth": 112,
     },
     {
-        "headerName": "Order value (£)",
+        "headerName": "Value (£)",
         "field": "value",
         "numeric": True,
-        "minWidth": 140,
+        "minWidth": 112,
         "valueFormatter": "value.toLocaleString('en-GB')",
     },
-    {"headerName": "Status", "field": "status", "minWidth": 130, "maxWidth": 160},
+    {"headerName": "Status", "field": "status", "minWidth": 190, "maxWidth": 220},
 ]
 
 

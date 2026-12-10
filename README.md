@@ -4,8 +4,8 @@ An inventory planner needs to know what each product will sell in the coming wee
 
 **Live demo:** https://stockcast-fft3.onrender.com (free tier: the first load after idle takes about a minute) · **API docs:** `/docs`
 
-![Overview](docs/screenshots/overview-desktop-dark.png)
-![Product forecast](docs/screenshots/product-desktop-dark.png)
+![Overview](docs/screenshots/overview-desktop-light.png)
+![Product forecast](docs/screenshots/product-desktop-light.png)
 
 ## Results
 

@@ -44,7 +44,7 @@ MAE is in units per product per week; the average product sold 147.7 units a wee
 
 | Check | Result |
 |---|---|
-| `pytest` | 25 tests pass (formulas, no-leakage feature test, API, pages) on SQLite |
+| `pytest` | 28 tests pass and 6 browser tests are skipped without `E2E_BASE_URL` (formulas, no-leakage feature test, API, rate limit, lede, pages) on SQLite |
 | `ruff check` | clean |
 | Recalculating all 400 reorder rows after a settings change | median 1.3 ms |
 | Product page database query (from a laptop to Neon Singapore) | median 855 ms (network-bound) |
