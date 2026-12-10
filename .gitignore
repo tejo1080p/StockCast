@@ -13,3 +13,5 @@ _*.log
 tests/_test.db
 data/processed/
 tests/_test.db
+
+.nicegui/
